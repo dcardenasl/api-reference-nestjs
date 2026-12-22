@@ -8,6 +8,8 @@ for dir in "$HOME"/.nvm/versions/node/v26*/bin; do
 done
 export PATH
 # A fresh worktree has no dependencies and the sandbox has no network: clone the ones of the main checkout.
+# dcl links node_modules to the main checkout, where the sandbox cannot write: replace the link with a clone.
+if [ -L node_modules ]; then rm node_modules; fi
 if [ ! -d node_modules ]; then
   main=$(cd "$(git rev-parse --git-common-dir)/.." && pwd)
   if ! cmp -s pnpm-lock.yaml "$main/pnpm-lock.yaml" || [ ! -d "$main/node_modules" ]; then

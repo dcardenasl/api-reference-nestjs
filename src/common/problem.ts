@@ -72,10 +72,10 @@ export function buildProblem(
 }
 
 export function sendProblem(res: Response, problem: Problem): void {
-  res
-    .status(problem.status)
-    .set('Content-Type', PROBLEM_CONTENT_TYPE)
-    .send(JSON.stringify(problem));
+  res.status(problem.status).set('Content-Type', PROBLEM_CONTENT_TYPE);
+  // Every 401 names the scheme (A.1).
+  if (problem.status === 401) res.set('WWW-Authenticate', 'Bearer');
+  res.send(JSON.stringify(problem));
 }
 
 interface HttpLikeError {

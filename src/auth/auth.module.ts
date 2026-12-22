@@ -7,6 +7,7 @@ import { JwtAuthGuard } from './auth.guard.js';
 import { AuthRepository } from './auth.repository.js';
 import { AuthService } from './auth.service.js';
 import { AdminBootstrap } from './bootstrap.js';
+import { RolesGuard } from './roles.guard.js';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { AdminBootstrap } from './bootstrap.js';
     AuthService,
     AdminBootstrap,
     { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
 })
 export class AuthModule {}

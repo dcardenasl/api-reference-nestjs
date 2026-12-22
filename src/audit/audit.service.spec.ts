@@ -135,7 +135,9 @@ describe('AuditService record', () => {
       after: {
         email: 'a@b.c',
         profile: { name: 'A', password: 'deep-secret', nested: { token: 't' } },
-        items: [{ id: 1, passwordHash: 'h', at: new Date('2026-12-21T00:00:00Z') }],
+        items: [
+          { id: 1, passwordHash: 'h', at: new Date('2026-12-21T00:00:00Z') },
+        ],
       },
     });
     await service.recordUpdate(tx, {

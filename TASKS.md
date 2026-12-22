@@ -11,6 +11,10 @@ Preparar el plan de la versión v0.1 en `docs/plan/`.
 
 Aún no hay una versión en curso.
 
+### v0.1: referencia NestJS
+
+- [ ] **NX-1: Esquema, configuración y salud.** Plan: [v0.1](docs/plan/2026-12-22-v0.1-implementacion.md). Archivos: `src/`, `test/`, `prisma/`. Aceptación: (1) prisma/schema.prisma and migration 0001_init create the tables, constraints and lower() unique indexes of reference-schema.sql; PrismaService uses @prisma/adapter-pg and DATABASE_URL. Pruebas: `sh scripts/check.sh one src/common/schema.spec.ts`. (2) GET /api/v1/health returns 200 {"status":"ok"} without token; app.setup.ts holds the global config; settings come from the A.7 variables. Add an e2e helper with Testcontainers postgres:19 that applies migrations. Pruebas: `sh scripts/check.sh one src/health/health.controller.spec.ts`. → `feat: add database schema health and configuration [NX-1]`
+
 ## Versiones planificadas
 
 Las versiones aprobadas cuyo plan está listo pueden tener una cola preparada aquí. No es ejecutable hasta que David apruebe iniciar la versión y se cumplan sus dependencias.

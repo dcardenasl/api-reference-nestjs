@@ -7,18 +7,26 @@ for dir in "$HOME"/.nvm/versions/node/v26*/bin; do
   if [ -d "$dir" ]; then PATH="$dir:$PATH"; fi
 done
 export PATH
-# A fresh worktree has no dependencies: install them from the local pnpm store, never from the network.
-if [ ! -d node_modules ]; then pnpm install --offline --frozen-lockfile --reporter=silent; fi
-pnpm exec prisma generate >/dev/null
+# A fresh worktree has no dependencies and the sandbox has no network: clone the ones of the main checkout.
+if [ ! -d node_modules ]; then
+  main=$(cd "$(git rev-parse --git-common-dir)/.." && pwd)
+  if ! cmp -s pnpm-lock.yaml "$main/pnpm-lock.yaml" || [ ! -d "$main/node_modules" ]; then
+    echo "check: run 'pnpm install' in $main first (dependencies missing or lockfile differs)" >&2; exit 1
+  fi
+  cp -Rc "$main/node_modules" node_modules
+fi
+# Binaries are called directly: `pnpm run` and `pnpm exec` try to reinstall when they cannot reach the store.
+bin=node_modules/.bin
+"$bin/prisma" generate >/dev/null
 
 gate() {
-  pnpm run --silent typecheck
-  pnpm run --silent arch
+  "$bin/tsc" --noEmit -p tsconfig.json
+  "$bin/depcruise" src --config .dependency-cruiser.cjs
 }
 case "${1:-test}" in
-  test) gate; exec pnpm exec vitest run ;;
-  one) exec pnpm exec vitest run "${2:?test file}" ;;
-  verify) gate; pnpm run --silent format:check; pnpm run --silent lint; pnpm exec vitest run
-          exec pnpm exec vitest run --config ./vitest.config.e2e.ts --passWithNoTests ;;
+  test) gate; exec "$bin/vitest" run ;;
+  one) exec "$bin/vitest" run "${2:?test file}" ;;
+  verify) gate; "$bin/prettier" --check "src/**/*.ts" "test/**/*.ts"; "$bin/oxlint" --type-aware src/ test/; "$bin/vitest" run
+          exec "$bin/vitest" run --config ./vitest.config.e2e.ts --passWithNoTests ;;
   *) echo "usage: sh scripts/check.sh [test|one FILE|verify]" >&2; exit 2 ;;
 esac

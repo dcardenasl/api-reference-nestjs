@@ -65,6 +65,14 @@ export function parseListQuery(
   spec: SortSpec,
 ): ListQuery {
   const errors: FieldError[] = [];
+  // PostgreSQL text cannot hold U+0000: any text value that carries it is a 422, never a database 500.
+  const nul = Object.entries(raw)
+    .filter(([, value]) =>
+      (Array.isArray(value) ? value : [value]).some(
+        (item) => typeof item === 'string' && item.includes('\u0000'),
+      ),
+    )
+    .map(([key]) => key);
   const perPage = integerParam(
     raw['per_page'],
     'per_page',
@@ -107,6 +115,16 @@ export function parseListQuery(
         ),
       );
     }
+  }
+  for (const field of nul) {
+    const index = errors.findIndex((error) => error.field === field);
+    const error = invalid(
+      field,
+      'invalid_format',
+      `${field} must not contain the null character.`,
+    );
+    if (index >= 0) errors[index] = error;
+    else errors.push(error);
   }
   if (errors.length > 0) throw new ValidationException(errors);
 

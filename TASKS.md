@@ -13,7 +13,6 @@ Aún no hay una versión en curso.
 
 ### v0.1: referencia NestJS
 
-- [ ] **NX-10: Carácter nulo y README.** Plan: [v0.1](docs/plan/2026-12-22-v0.1-implementacion.md). Depende de: NX-9. Archivos: `src/`, `test/`, `README.md`. Aceptación: (1) U+0000 in any body string, nested or not, answers 422 invalid_format on that field, never 500, on every write route including auth. Pruebas: `sh scripts/check.sh one src/common/validation.spec.ts`. (2) U+0000 in q or any other text query value answers 422 invalid_format on that parameter, never 500. Pruebas: `sh scripts/check.sh one src/common/pagination.spec.ts`. (3) README drops corepack, absent from Node 26, and says to install the pinned pnpm with npm. Pruebas: `sh scripts/check.sh one src/readme.spec.ts`. → `fix: reject the nul character and correct the pnpm setup [NX-10]`
 
 
 ## Versiones planificadas

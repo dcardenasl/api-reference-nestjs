@@ -118,6 +118,25 @@ function flatten(errors: ValidationError[], prefix = ''): FieldError[] {
   });
 }
 
+/** Field paths (`a.b.0.c`) of every string in `value` that holds U+0000, which PostgreSQL text cannot store. */
+function nullCharacterFields(value: unknown, path = ''): string[] {
+  if (typeof value === 'string') {
+    return value.includes('\u0000') ? [path] : [];
+  }
+  if (typeof value !== 'object' || value === null) return [];
+  const join = (key: string | number): string =>
+    path === '' ? String(key) : `${path}.${key}`;
+  // Arrays and objects are walked explicitly, at any depth, root included.
+  if (Array.isArray(value)) {
+    return value.flatMap((child: unknown, index) =>
+      nullCharacterFields(child, join(index)),
+    );
+  }
+  return Object.entries(value).flatMap(([key, child]) =>
+    nullCharacterFields(child, join(key)),
+  );
+}
+
 function isDto(metatype: unknown): metatype is new () => object {
   return (
     typeof metatype === 'function' &&
@@ -182,8 +201,17 @@ export class StrictValidationPipe implements PipeTransform {
       });
     }
     const errors = await validate(dto, { forbidUnknownValues: true });
-    if (errors.length > 0 || unknown.length > 0) {
-      throw new ValidationException([...flatten(errors), ...unknown]);
+    const nul = nullCharacterFields(raw);
+    if (errors.length > 0 || unknown.length > 0 || nul.length > 0) {
+      const nulErrors: FieldError[] = nul.map((field) => ({
+        field,
+        code: 'invalid_format',
+        message: `${field} must not contain the null character.`,
+      }));
+      const others = [...flatten(errors), ...unknown].filter(
+        (error) => !nul.includes(error.field),
+      );
+      throw new ValidationException([...others, ...nulErrors]);
     }
     // Class fields declared without a value can exist as undefined: drop them, the client did not send them.
     for (const key of Object.keys(dto)) {

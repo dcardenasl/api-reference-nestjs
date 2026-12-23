@@ -92,6 +92,38 @@ describe('auth controller', () => {
     });
   });
 
+  it('answers U+0000 in an auth body with 422 invalid_format on that field, never 500', async () => {
+    const bearer = `Bearer ${await token()}`;
+    const cases: [string, string, object, string][] = [
+      [
+        '/api/v1/auth/login',
+        '',
+        { email: 'a@example.com', password: 'pa\u0000ss' },
+        'password',
+      ],
+      ['/api/v1/auth/refresh', '', { refresh_token: 'a\u0000b' }, 'refresh_token'],
+      [
+        '/api/v1/auth/logout',
+        bearer,
+        { refresh_token: 'a\u0000b' },
+        'refresh_token',
+      ],
+    ];
+    for (const [url, authorization, body, field] of cases) {
+      const response = await http()
+        .post(url)
+        .set(authorization === '' ? {} : { Authorization: authorization })
+        .send(body);
+      expect(response.status, url).toBe(422);
+      expect(response.body.errors, url).toMatchObject([
+        { field, code: 'invalid_format' },
+      ]);
+    }
+    expect(service.login).not.toHaveBeenCalled();
+    expect(service.refresh).not.toHaveBeenCalled();
+    expect(service.logout).not.toHaveBeenCalled();
+  });
+
   it('login validates the body', async () => {
     const response = await http()
       .post('/api/v1/auth/login')

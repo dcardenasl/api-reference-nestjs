@@ -6,7 +6,7 @@ the spec repository's conformance suite runs against it unchanged.
 
 ## Requirements
 
-- Node.js 26 and pnpm 11 (`corepack enable` picks the pinned pnpm version).
+- Node.js 26 and pnpm 11 (install the pinned pnpm with npm: `npm install --global pnpm@11.1.2`, the version in the `packageManager` field of `package.json`).
 - Docker with Compose, for PostgreSQL 19.
 - A checkout of the spec repository, only to run the conformance suite.
 

@@ -79,4 +79,14 @@ describe('README.md', () => {
       expect(Object.keys(scripts), `pnpm ${name}`).toContain(name);
     }
   });
+
+  it('installs the pinned pnpm with npm and does not rely on corepack', () => {
+    const pinned = (
+      JSON.parse(readFileSync(new URL('package.json', root), 'utf8')) as {
+        packageManager: string;
+      }
+    ).packageManager;
+    expect(readme.toLowerCase()).not.toContain('corepack');
+    expect(readme).toContain(`npm install --global ${pinned}`);
+  });
 });

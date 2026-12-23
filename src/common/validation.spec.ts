@@ -112,6 +112,65 @@ describe('strict validation', () => {
     ]);
   });
 
+  it('answers U+0000 in a body string with 422 invalid_format on that field', async () => {
+    const response = await post({ sku: 'ABC\u0000123', price_cents: 100 });
+    expect(response.status).toBe(422);
+    expect(response.body.errors).toMatchObject([
+      { field: 'sku', code: 'invalid_format' },
+    ]);
+  });
+
+  it('finds U+0000 in nested values, in objects and in arrays', async () => {
+    const response = await post({
+      sku: 'ABC123',
+      price_cents: 100,
+      extra: { list: ['ok', 'a\u0000b'] },
+    });
+    expect(response.status).toBe(422);
+    expect(response.body.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          field: 'extra.list.1',
+          code: 'invalid_format',
+        }),
+      ]),
+    );
+  });
+
+  it('finds U+0000 in arrays nested in arrays and in objects in arrays', async () => {
+    const response = await post({
+      sku: 'ABC123',
+      price_cents: 100,
+      extra: [['ok', ['x\u0000']], { deep: 'a\u0000b' }],
+    });
+    expect(response.status).toBe(422);
+    expect(response.body.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          field: 'extra.0.1.0',
+          code: 'invalid_format',
+        }),
+        expect.objectContaining({
+          field: 'extra.1.deep',
+          code: 'invalid_format',
+        }),
+      ]),
+    );
+  });
+
+  it('answers a root array body that carries U+0000 with a 4xx, never 500', async () => {
+    const response = await post(['a\u0000b']);
+    expect(response.status).toBe(400);
+  });
+
+  it('answers U+0000 in a PATCH body with 422 invalid_format', async () => {
+    const response = await patch({ name: 'a\u0000b' });
+    expect(response.status).toBe(422);
+    expect(response.body.errors).toMatchObject([
+      { field: 'name', code: 'invalid_format' },
+    ]);
+  });
+
   it('treats a __proto__ key as an unknown field, not as a prototype', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/v1/products')

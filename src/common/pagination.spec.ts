@@ -124,6 +124,17 @@ describe('parseListQuery', () => {
     });
   });
 
+  it('rejects U+0000 in q and in any other text value with invalid_format', () => {
+    for (const key of ['q', 'category', 'sort']) {
+      expect(errorsOf({ [key]: 'a\u0000b' })).toMatchObject([
+        { field: key, code: 'invalid_format' },
+      ]);
+    }
+    expect(errorsOf({ q: ['ok', 'a\u0000b'] })).toMatchObject([
+      { field: 'q', code: 'invalid_format' },
+    ]);
+  });
+
   it('reports every bad parameter at once', () => {
     expect(
       errorsOf({ page: '0', per_page: 'x', sort: 'nope' })
@@ -303,6 +314,16 @@ describe('list endpoint', () => {
     expect(response.body.links.next).toBe(
       '/api/v1/items?page=3&per_page=10&sort=name',
     );
+  });
+
+  it('answers U+0000 in q with 422 invalid_format, not 500', async () => {
+    const response = await request(app.getHttpServer()).get(
+      '/api/v1/items?q=a%00b',
+    );
+    expect(response.status).toBe(422);
+    expect(response.body.errors).toMatchObject([
+      { field: 'q', code: 'invalid_format' },
+    ]);
   });
 
   it('answers a bad parameter with 422 on that parameter', async () => {

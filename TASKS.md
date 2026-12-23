@@ -13,7 +13,6 @@ Aún no hay una versión en curso.
 
 ### v0.1: referencia NestJS
 
-- [ ] **NX-8: Conformidad y entorno local.** Plan: [v0.1](docs/plan/2026-12-22-v0.1-implementacion.md). Depende de: NX-7. Archivos: `compose.yaml`, `scripts/`, `src/`, `test/`. Aceptación: (1) compose.yaml starts PostgreSQL 19 with the database, user and port of the default DATABASE_URL. Pruebas: `sh scripts/check.sh one src/compose.spec.ts`. (2) scripts/conformance.sh takes the spec repo path, migrates, builds, starts the app, runs conformance/run.sh unchanged, stops it and keeps its exit code. Pruebas: `sh scripts/check.sh one src/conformance-script.spec.ts`. → `test: add local database and conformance runner [NX-8]`
 - [ ] **NX-9: Documentos públicos.** Plan: [v0.1](docs/plan/2026-12-22-v0.1-implementacion.md). Depende de: NX-8. Archivos: `README.md`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `docs/adr/`, `src/`. Aceptación: (1) README, in English, runs the API from a clean clone: install, compose, migrate, A.7 variables, start, gate and conformance. Pruebas: `sh scripts/check.sh one src/readme.spec.ts`. (2) LICENSE is MIT, SECURITY.md and CONTRIBUTING.md exist, and docs/adr records Prisma, the layer rule, the job queue and token design. Pruebas: `sh scripts/check.sh one src/public-docs.spec.ts`. → `docs: add readme decisions license and community files [NX-9]`
 
 ## Versiones planificadas

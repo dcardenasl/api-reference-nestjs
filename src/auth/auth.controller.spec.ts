@@ -101,7 +101,12 @@ describe('auth controller', () => {
         { email: 'a@example.com', password: 'pa\u0000ss' },
         'password',
       ],
-      ['/api/v1/auth/refresh', '', { refresh_token: 'a\u0000b' }, 'refresh_token'],
+      [
+        '/api/v1/auth/refresh',
+        '',
+        { refresh_token: 'a\u0000b' },
+        'refresh_token',
+      ],
       [
         '/api/v1/auth/logout',
         bearer,

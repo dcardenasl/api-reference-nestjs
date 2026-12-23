@@ -4,3 +4,17 @@ All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+### Added
+
+- **API** - the 26 operations of the shared contract on NestJS 12 and PostgreSQL, with Problem Details errors, strict validation, pagination, sorting and search.
+- **Authentication** - JWT access tokens, single-use refresh tokens with family revocation and an initial administrator, so a client can sign in and stay signed in safely.
+- **Administration** - users, own profile and a last-active-admin rule that holds under concurrent requests.
+- **Audit trail** - every write is recorded and only administrators can read it.
+- **Catalog** - categories and products with filters and conflict checks.
+- **Product export** - asynchronous CSV export that neutralizes spreadsheet formulas and finishes pending jobs after a restart.
+- **Local setup** - `compose.yaml`, a conformance runner, README, decision records, license and community files.
+
+### Fixed
+
+- **Text input** - a U+0000 character answers 422 instead of 500.

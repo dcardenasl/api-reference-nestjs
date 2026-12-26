@@ -1,6 +1,6 @@
 # api-reference-nestjs
 
-A reference implementation of the API defined in the [api-reference-spec](../api-reference-spec) contract
+A reference implementation of the API defined in the [api-reference-spec](https://github.com/dcardenasl/api-reference-spec) contract
 (copied into `docs/spec/`), written with NestJS 12 and TypeScript on PostgreSQL. All 26 operations are implemented, and
 the spec repository's conformance suite runs against it unchanged.
 
@@ -13,7 +13,7 @@ the spec repository's conformance suite runs against it unchanged.
 ## Run it from a clean clone
 
 ```sh
-git clone <this repository> api-reference-nestjs
+git clone https://github.com/dcardenasl/api-reference-nestjs.git
 cd api-reference-nestjs
 
 # 1. Install the dependencies.
@@ -64,7 +64,7 @@ sh scripts/check.sh verify   # also format, lint and the integration tests (need
 sh scripts/check.sh one src/app.module.spec.ts   # a single test file
 ```
 
-The layer rule is checked by `dependency-cruiser` as part of the gate; see [docs/adr](docs/adr).
+The layer rule is checked by `dependency-cruiser` as part of the gate; see [docs/adr](https://github.com/dcardenasl/api-reference-nestjs/tree/main/docs/adr).
 
 ## Conformance
 
@@ -85,7 +85,7 @@ a Nest module. Only repositories query the database. The schema and migrations a
 
 ## Documents
 
-- [docs/adr](docs/adr): the architecture decisions (Prisma, the layer rule, the job queue, token design).
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to contribute.
-- [SECURITY.md](SECURITY.md): how to report a vulnerability.
-- [LICENSE](LICENSE): MIT.
+- [docs/adr](https://github.com/dcardenasl/api-reference-nestjs/tree/main/docs/adr): the architecture decisions (Prisma, the layer rule, the job queue, token design).
+- [CONTRIBUTING.md](https://github.com/dcardenasl/api-reference-nestjs/blob/main/CONTRIBUTING.md): how to contribute.
+- [SECURITY.md](https://github.com/dcardenasl/api-reference-nestjs/blob/main/SECURITY.md): how to report a vulnerability.
+- [LICENSE](https://github.com/dcardenasl/api-reference-nestjs/blob/main/LICENSE): MIT.

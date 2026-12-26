@@ -5,17 +5,13 @@ Reglas en el [protocolo de trabajo](docs/protocols/protocolo-trabajo.md).
 
 ## Siguiente paso
 
-Preparar el plan de la versión v0.1 en `docs/plan/`.
+v0.1.0 cerrada en `dev` (CHANGELOG, ROADMAP, ARCHIVES y [verificación](docs/verification/v0.1.md)). Pendiente, cada paso
+con aprobación de David: commit `chore: release v0.1.0` como último de `dev`, PR de `dev` a `main`, merge, tag `v0.1.0`
+sobre `main` y comprobación de `release.yml`. Después, David decide la próxima entrega.
 
 ## Cola activa
 
-Aún no hay una versión en curso.
-
-### v0.1: referencia NestJS
-
-
-
-
+Vacía. La cola de v0.1 (NX-1 a NX-21) está archivada en [ARCHIVES.md](ARCHIVES.md).
 
 ## Versiones planificadas
 

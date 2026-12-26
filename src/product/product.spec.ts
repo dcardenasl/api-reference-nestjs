@@ -342,6 +342,34 @@ describe('product operations', () => {
       expect(entries).toHaveLength(0);
     });
 
+    it('trims the name before validating and storing it; blank is 422; padded 120 letters pass', async () => {
+      const created = await post({ ...VALID, sku: 'KB-300', name: '  Mouse\t' });
+      expect(created.status).toBe(201);
+      expect((created.body as { name: string }).name).toBe('Mouse');
+      expect(repo.products.at(-1)!.name).toBe('Mouse');
+      const blank = await post({ ...VALID, sku: 'KB-301', name: '   ' });
+      expect(blank.status).toBe(422);
+      expect(errors(blank)).toEqual([
+        expect.objectContaining({ field: 'name', code: 'too_short' }),
+      ]);
+      const long = 'x'.repeat(120);
+      const padded = await post({
+        ...VALID,
+        sku: 'KB-302',
+        name: `  ${long}  `,
+      });
+      expect(padded.status).toBe(201);
+      expect((padded.body as { name: string }).name).toBe(long);
+      const tooLong = await post({
+        ...VALID,
+        sku: 'KB-303',
+        name: `  ${long}y  `,
+      });
+      expect(errors(tooLong)).toEqual([
+        expect.objectContaining({ field: 'name', code: 'too_long' }),
+      ]);
+    });
+
     it('a unique-index violation from a racing create is 409 too', async () => {
       repo.insertError = Object.assign(new Error('dup'), { code: 'P2002' });
       const response = await post(VALID);
@@ -432,6 +460,18 @@ describe('product operations', () => {
   });
 
   describe('updateProduct', () => {
+    it('trims the name on update; blank is 422; padded 120 letters pass', async () => {
+      const ok = await patch(P1, { name: '  Trimmed  ' });
+      expect(ok.status).toBe(200);
+      expect((ok.body as { name: string }).name).toBe('Trimmed');
+      expect(repo.products[0]!.name).toBe('Trimmed');
+      expect((await patch(P1, { name: ' \t ' })).status).toBe(422);
+      const long = 'x'.repeat(120);
+      const padded = await patch(P1, { name: ` ${long} ` });
+      expect(padded.status).toBe(200);
+      expect((padded.body as { name: string }).name).toBe(long);
+    });
+
     it('updates any input field and audits only what changed', async () => {
       const response = await patch(P1, {
         sku: 'KB-9',

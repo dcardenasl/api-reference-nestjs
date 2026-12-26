@@ -284,6 +284,27 @@ describe('category operations', () => {
       expect(entries).toHaveLength(0);
     });
 
+    it('trims the name before validating and storing it; blank is 422; a padded duplicate is 409', async () => {
+      const auth = await bearer();
+      const send = (name: string) =>
+        http()
+          .post('/api/v1/categories')
+          .set('Authorization', auth)
+          .send({ name });
+      const created = await send('  Monitors \t');
+      expect(created.status).toBe(201);
+      expect((created.body as { name: string }).name).toBe('Monitors');
+      expect(repo.categories.at(-1)!.name).toBe('Monitors');
+      const blank = await send('   ');
+      expect(blank.status).toBe(422);
+      expect(errors(blank)).toEqual([
+        expect.objectContaining({ field: 'name', code: 'too_short' }),
+      ]);
+      const duplicate = await send('  KEYBOARDS  ');
+      expect(duplicate.status).toBe(409);
+      expect(entries).toHaveLength(1);
+    });
+
     it('a unique-index violation from a racing create is 409 too', async () => {
       repo.insertError = Object.assign(new Error('dup'), { code: 'P2002' });
       const response = await http()
@@ -383,6 +404,22 @@ describe('category operations', () => {
         .set('Authorization', await bearer())
         .send({ name: 'keyboards' });
       expect(response.status).toBe(200);
+    });
+
+    it('trims the name on update; blank is 422; a padded duplicate is 409', async () => {
+      const auth = await bearer();
+      const patch = (name: string) =>
+        http()
+          .patch(`/api/v1/categories/${KEYBOARDS}`)
+          .set('Authorization', auth)
+          .send({ name });
+      const ok = await patch('  Boards  ');
+      expect(ok.status).toBe(200);
+      expect((ok.body as { name: string }).name).toBe('Boards');
+      expect(repo.categories[0]!.name).toBe('Boards');
+      expect((await patch('  ')).status).toBe(422);
+      expect((await patch('  mice ')).status).toBe(409);
+      expect(repo.categories[0]!.name).toBe('Boards');
     });
 
     it('taking the name of another category is 409 and changes nothing', async () => {

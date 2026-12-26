@@ -13,7 +13,6 @@ Aún no hay una versión en curso.
 
 ### v0.1: referencia NestJS
 
-- [ ] **NX-20: Recorte de nombres en categorías y productos.** Carril S. Archivos: `src/category/`, `src/product/`, `src/common/`. Aceptación: (1) Category names are trimmed before validation and storage on create and update; blank is 422 and a padded duplicate is 409. Pruebas: `sh scripts/check.sh one src/category/category.spec.ts`. (2) Product names are trimmed before validation and storage on create and update; blank is 422 and padded 120 letters pass. Pruebas: `sh scripts/check.sh one src/product/product.spec.ts`. → `fix: trim category and product names [NX-20]`
 
 
 

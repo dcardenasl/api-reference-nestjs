@@ -40,6 +40,18 @@ export function PatchDto(): ClassDecorator {
   };
 }
 
+const TRIMMED = new WeakMap<object, Set<string>>();
+
+/** A string value of this field is trimmed of surrounding whitespace before it is validated and stored. */
+export function Trimmed(): PropertyDecorator {
+  return (target, key) => {
+    const ctor = target.constructor;
+    const keys = TRIMMED.get(ctor) ?? new Set<string>();
+    keys.add(String(key));
+    TRIMMED.set(ctor, keys);
+  };
+}
+
 /** The field may be absent. Null is still validated, so it fails unless `Nullable()` is also set. */
 export const OptionalField = (): PropertyDecorator =>
   ValidateIf((_object, value) => value !== undefined);
@@ -191,10 +203,15 @@ export class StrictValidationPipe implements PipeTransform {
         message: `Unknown field ${field}.`,
       }));
     const dto = new metatype();
+    const trimmed = TRIMMED.get(metatype);
     for (const key of sent.filter((name) => known.has(name))) {
+      const sentValue = (raw as Record<string, unknown>)[key];
       // defineProperty, not assignment, so no key can ever reach the prototype.
       Object.defineProperty(dto, key, {
-        value: (raw as Record<string, unknown>)[key],
+        value:
+          trimmed?.has(key) && typeof sentValue === 'string'
+            ? sentValue.trim()
+            : sentValue,
         enumerable: true,
         writable: true,
         configurable: true,

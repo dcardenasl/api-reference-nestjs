@@ -9,7 +9,12 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { Nullable, OptionalField, PatchDto } from '../common/validation.js';
+import {
+  Nullable,
+  OptionalField,
+  PatchDto,
+  Trimmed,
+} from '../common/validation.js';
 
 const SKU_PATTERN = /^[A-Za-z0-9._-]+$/;
 export const MAX_PRICE_CENTS = 100_000_000;
@@ -23,6 +28,7 @@ export class CreateProductDto {
   @Matches(SKU_PATTERN)
   sku!: string;
 
+  @Trimmed()
   @IsString()
   @MinLength(1)
   @MaxLength(120)
@@ -63,6 +69,7 @@ export class UpdateProductDto {
   sku?: string;
 
   @OptionalField()
+  @Trimmed()
   @IsString()
   @MinLength(1)
   @MaxLength(120)

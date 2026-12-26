@@ -343,7 +343,11 @@ describe('product operations', () => {
     });
 
     it('trims the name before validating and storing it; blank is 422; padded 120 letters pass', async () => {
-      const created = await post({ ...VALID, sku: 'KB-300', name: '  Mouse\t' });
+      const created = await post({
+        ...VALID,
+        sku: 'KB-300',
+        name: '  Mouse\t',
+      });
       expect(created.status).toBe(201);
       expect((created.body as { name: string }).name).toBe('Mouse');
       expect(repo.products.at(-1)!.name).toBe('Mouse');

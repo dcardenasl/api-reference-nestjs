@@ -1,0 +1,35 @@
+name: Quality
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.1.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: README links are absolute and public
+        run: |
+          grep -q '](https://github.com/dcardenasl/api-reference-spec)' README.md
+          if grep -oE ']\([^)]*\)' README.md | grep -vE '^]\(https://'; then
+            echo "README.md has a relative or non-https link" >&2; exit 1
+          fi
+          if grep -nE '<(this|your)[^>]*>|\]\([^)]*(example\.com|TODO|FIXME)' README.md; then
+            echo "README.md has a placeholder" >&2; exit 1
+          fi
+      - name: Full quality gate (needs Docker, available on the runner)
+        run: sh scripts/check.sh verify

@@ -3,3 +3,11 @@ node_modules/
 dist/
 coverage/
 .env
+src/generated/
+*.tsbuildinfo
+/.dcl/eventos/
+/.dcl/etapas/
+/.dcl/qa-reservas/
+/.dcl/qa-locks/
+/.dcl/resultados/
+/.dcl/verificacion/

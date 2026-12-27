@@ -1,0 +1,110 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// CHECK constraints and the lower() unique indexes are not expressible in Prisma:
+// they live in migrations/0001_init/migration.sql, which mirrors docs/spec/reference-schema.sql.
+
+model User {
+  id           String   @id @db.Uuid
+  email        String   @db.VarChar(254)
+  name         String   @db.VarChar(100)
+  passwordHash String   @map("password_hash") @db.VarChar(100)
+  role         String   @db.VarChar(10)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  refreshTokens RefreshToken[]
+  jobs          Job[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid
+  tokenHash String    @unique(map: "refresh_tokens_token_hash_uq") @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "refresh_tokens_user_id_idx")
+  @@index([familyId], map: "refresh_tokens_family_id_idx")
+  @@map("refresh_tokens")
+}
+
+model Category {
+  id          String   @id @db.Uuid
+  name        String   @db.VarChar(80)
+  description String?  @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id          String   @id @db.Uuid
+  sku         String   @db.VarChar(40)
+  name        String   @db.VarChar(120)
+  description String?  @db.VarChar(2000)
+  priceCents  BigInt   @map("price_cents")
+  categoryId  String   @map("category_id") @db.Uuid
+  stock       Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([categoryId], map: "products_category_id_idx")
+  @@map("products")
+}
+
+// actorId has no relation on purpose: entries survive the deletion of their author.
+model AuditEntry {
+  id         String   @id @db.Uuid
+  occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String   @db.VarChar(10)
+  entityType String   @map("entity_type") @db.VarChar(10)
+  entityId   String   @map("entity_id") @db.Uuid
+  changes    Json
+
+  @@index([occurredAt, id], map: "audit_entries_occurred_at_idx")
+  @@index([entityType, entityId], map: "audit_entries_entity_idx")
+  @@index([actorId], map: "audit_entries_actor_id_idx")
+  @@map("audit_entries")
+}
+
+model Job {
+  id               String    @id @db.Uuid
+  ownerId          String    @map("owner_id") @db.Uuid
+  type             String    @db.VarChar(20)
+  status           String    @db.VarChar(10)
+  filterCategoryId String?   @map("filter_category_id") @db.Uuid
+  filterActive     Boolean?  @map("filter_active")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  startedAt        DateTime? @map("started_at") @db.Timestamptz(6)
+  finishedAt       DateTime? @map("finished_at") @db.Timestamptz(6)
+  error            String?
+  result           String?
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt], map: "jobs_status_created_at_idx")
+  @@index([ownerId], map: "jobs_owner_id_idx")
+  @@map("jobs")
+}

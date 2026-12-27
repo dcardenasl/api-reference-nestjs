@@ -74,7 +74,7 @@ docker run --rm -p 8080:8080 \
   api-reference-nestjs
 ```
 
-It takes the variables of the [Configuration](#configuration) table (`DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL` and
+It takes the variables of the Configuration table (`DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL` and
 `ADMIN_PASSWORD` are required; `DB_POOL_SIZE`, `ACCESS_TOKEN_TTL_SECONDS`, `REFRESH_TOKEN_TTL_SECONDS` and `PORT` are optional). The
 container exits if `DATABASE_URL` is missing or the migrations fail. The image has a `HEALTHCHECK` on `/api/v1/health`.
 

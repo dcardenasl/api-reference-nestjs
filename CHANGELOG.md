@@ -5,6 +5,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 
 ## [Unreleased]
 
+### Added
+
+- **Pool size** - `DB_POOL_SIZE` sets the maximum connections of the PostgreSQL pool (default 10); a value that is not a positive integer stops startup.
+
 ### Fixed
 
 - **Contract rules (v0.2)** - a search `q` longer than 200 characters answers 422 `too_long` on every list, and an empty `category_id` on product creation answers 422 `required`.

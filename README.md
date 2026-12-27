@@ -48,6 +48,7 @@ The variables of Annex A.7 of the spec. The API refuses to start without the req
 |---|---|---|---|
 | `DATABASE_URL` | yes | none | PostgreSQL connection string. |
 | `JWT_SECRET` | yes | none | HS256 signing key. It must have at least 32 characters. |
+| `DB_POOL_SIZE` | no | `10` | Maximum connections of the PostgreSQL pool. It must be a positive integer. |
 | `ACCESS_TOKEN_TTL_SECONDS` | no | `900` | Lifetime of an access token. |
 | `REFRESH_TOKEN_TTL_SECONDS` | no | `604800` | Lifetime of a refresh token. |
 | `ADMIN_EMAIL` | yes | none | Email of the first administrator. |
@@ -74,7 +75,7 @@ docker run --rm -p 8080:8080 \
 ```
 
 It takes the variables of the [Configuration](#configuration) table (`DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL` and
-`ADMIN_PASSWORD` are required; `ACCESS_TOKEN_TTL_SECONDS`, `REFRESH_TOKEN_TTL_SECONDS` and `PORT` are optional). The
+`ADMIN_PASSWORD` are required; `DB_POOL_SIZE`, `ACCESS_TOKEN_TTL_SECONDS`, `REFRESH_TOKEN_TTL_SECONDS` and `PORT` are optional). The
 container exits if `DATABASE_URL` is missing or the migrations fail. The image has a `HEALTHCHECK` on `/api/v1/health`.
 
 ```sh

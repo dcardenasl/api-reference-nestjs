@@ -5,7 +5,18 @@ Reglas en el [protocolo de trabajo](docs/protocols/protocolo-trabajo.md#2-archiv
 
 ## Índice
 
+- [v0.2: contrato e imagen de producción (NX-22 a NX-24; publicada como v0.2.0)](#v02-contrato-e-imagen-de-producción-nx-22-a-nx-24-publicada-como-v020)
 - [v0.1: referencia NestJS (NX-1 a NX-21; publicada como v0.1.0)](#v01-referencia-nestjs-nx-1-a-nx-21-publicada-como-v010)
+
+### v0.2: contrato e imagen de producción (NX-22 a NX-24; publicada como v0.2.0)
+
+Plan: `api-reference-spec`, `docs/plan/2026-12-27-v0.2-implementacion.md` · Verificación: [v0.2](docs/verification/v0.2.md) · Tareas integradas: [docs/tareas/v0.2.md](docs/tareas/v0.2.md)
+
+Gates abiertos: ninguno.
+
+- [x] **NX-22: Reglas nuevas del contrato.** → `fix: follow the v0.2 contract rules [NX-22]`
+- [x] **NX-23: Imagen de producción.** → `build: add the production image [NX-23]`
+- [x] **NX-24: Tamaño del pool por DB_POOL_SIZE.** → `feat: set the database pool size with DB_POOL_SIZE [NX-24]`
 
 ### v0.1: referencia NestJS (NX-1 a NX-21; publicada como v0.1.0)
 

@@ -10,6 +10,7 @@ import {
   MinLength,
 } from 'class-validator';
 import {
+  EmptyIsRequired,
   Nullable,
   OptionalField,
   PatchDto,
@@ -45,6 +46,7 @@ export class CreateProductDto {
   @Max(MAX_PRICE_CENTS)
   price_cents!: number;
 
+  @EmptyIsRequired()
   @IsUUID()
   category_id!: string;
 

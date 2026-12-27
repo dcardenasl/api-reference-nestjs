@@ -1,12 +1,16 @@
 /** Settings every implementation accepts (Annex A.7). */
 export interface Settings {
   databaseUrl: string;
+  /** Maximum connections of the PostgreSQL pool; absent means DEFAULT_DB_POOL_SIZE. */
+  dbPoolSize?: number;
   jwtSecret: string;
   accessTokenTtlSeconds: number;
   refreshTokenTtlSeconds: number;
   adminEmail: string;
   adminPassword: string;
 }
+
+export const DEFAULT_DB_POOL_SIZE = 10;
 
 export const SETTINGS = Symbol('SETTINGS');
 
@@ -18,7 +22,7 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
   return value;
 }
 
-function seconds(
+function positiveInteger(
   env: NodeJS.ProcessEnv,
   name: string,
   fallback: number,
@@ -40,9 +44,18 @@ export function loadSettings(env: NodeJS.ProcessEnv): Settings {
   }
   return {
     databaseUrl: required(env, 'DATABASE_URL'),
+    dbPoolSize: positiveInteger(env, 'DB_POOL_SIZE', DEFAULT_DB_POOL_SIZE),
     jwtSecret,
-    accessTokenTtlSeconds: seconds(env, 'ACCESS_TOKEN_TTL_SECONDS', 900),
-    refreshTokenTtlSeconds: seconds(env, 'REFRESH_TOKEN_TTL_SECONDS', 604800),
+    accessTokenTtlSeconds: positiveInteger(
+      env,
+      'ACCESS_TOKEN_TTL_SECONDS',
+      900,
+    ),
+    refreshTokenTtlSeconds: positiveInteger(
+      env,
+      'REFRESH_TOKEN_TTL_SECONDS',
+      604800,
+    ),
     adminEmail: required(env, 'ADMIN_EMAIL'),
     adminPassword: required(env, 'ADMIN_PASSWORD'),
   };

@@ -68,6 +68,18 @@ export function isPresent<T extends object>(
   return Object.hasOwn(dto, key);
 }
 
+const EMPTY_IS_REQUIRED = new WeakMap<object, Set<string>>();
+
+/** An empty string in this field is 422 `required`, as if the client had not sent it. */
+export function EmptyIsRequired(): PropertyDecorator {
+  return (target, key) => {
+    const ctor = target.constructor;
+    const keys = EMPTY_IS_REQUIRED.get(ctor) ?? new Set<string>();
+    keys.add(String(key));
+    EMPTY_IS_REQUIRED.set(ctor, keys);
+  };
+}
+
 const FORMAT = [
   'isString',
   'isInt',
@@ -108,6 +120,13 @@ function codeFor(error: ValidationError): ErrorCode {
   const names = Object.keys(error.constraints ?? {});
   if (names.includes('whitelistValidation')) return 'unknown_field';
   if (error.value === undefined || error.value === null) return 'required';
+  if (
+    error.value === '' &&
+    error.target !== undefined &&
+    EMPTY_IS_REQUIRED.get(error.target.constructor)?.has(error.property)
+  ) {
+    return 'required';
+  }
   const codes = names.map(
     (name) => CODE_BY_CONSTRAINT[name] ?? 'invalid_value',
   );

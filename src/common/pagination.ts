@@ -7,6 +7,8 @@ import {
 export const DEFAULT_PAGE = 1;
 export const DEFAULT_PER_PAGE = 20;
 export const MAX_PER_PAGE = 100;
+/** Longest `q` accepted, counted in code points after trimming. */
+export const MAX_Q_LENGTH = 200;
 /** Largest row offset accepted: beyond it the database driver cannot take the value. */
 const MAX_OFFSET = 2_147_483_647;
 
@@ -125,6 +127,15 @@ export function parseListQuery(
     );
     if (index >= 0) errors[index] = error;
     else errors.push(error);
+  }
+  const trimmedQ = typeof raw['q'] === 'string' ? raw['q'].trim() : '';
+  if (
+    [...trimmedQ].length > MAX_Q_LENGTH &&
+    !errors.some((error) => error.field === 'q')
+  ) {
+    errors.push(
+      invalid('q', 'too_long', `q must be at most ${MAX_Q_LENGTH} characters.`),
+    );
   }
   if (errors.length > 0) throw new ValidationException(errors);
 

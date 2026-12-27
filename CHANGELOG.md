@@ -5,6 +5,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
+### Added
+
+- **Production image** - `Dockerfile` with Node 26, the compiled app and production dependencies, non-root on port 8080, migrations on start.
+- **Pool size** - `DB_POOL_SIZE` sets the maximum connections of the PostgreSQL pool (default 10); a value that is not a positive integer stops startup.
+
+### Fixed
+
+- **Contract rules (v0.2)** - a search `q` longer than 200 characters answers 422 `too_long` on every list, and an empty `category_id` on product creation answers 422 `required`.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

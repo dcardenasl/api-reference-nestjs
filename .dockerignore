@@ -1,0 +1,17 @@
+# Keep the build context small and the build reproducible from a clean tree.
+.git
+.github
+.dcl
+node_modules
+dist
+coverage
+src/generated
+*.tsbuildinfo
+.env
+.DS_Store
+test
+docs
+compose.yaml
+Dockerfile
+.dockerignore
+*.md

@@ -11,6 +11,7 @@ describe('loadSettings', () => {
   it('reads the A.7 variables and applies the default TTLs', () => {
     expect(loadSettings(base)).toEqual({
       databaseUrl: base.DATABASE_URL,
+      dbPoolSize: 10,
       jwtSecret: base.JWT_SECRET,
       accessTokenTtlSeconds: 900,
       refreshTokenTtlSeconds: 604800,
@@ -40,4 +41,19 @@ describe('loadSettings', () => {
       loadSettings({ ...base, ACCESS_TOKEN_TTL_SECONDS: 'abc' }),
     ).toThrow('ACCESS_TOKEN_TTL_SECONDS');
   });
+
+  it('reads DB_POOL_SIZE, treating unset and empty as 10', () => {
+    expect(loadSettings({ ...base, DB_POOL_SIZE: '25' }).dbPoolSize).toBe(25);
+    expect(loadSettings({ ...base, DB_POOL_SIZE: '' }).dbPoolSize).toBe(10);
+    expect(loadSettings(base).dbPoolSize).toBe(10);
+  });
+
+  it.each(['0', '-1', '1.5', 'abc', '10x', ' 5'])(
+    'stops startup when DB_POOL_SIZE is %j',
+    (value) => {
+      expect(() => loadSettings({ ...base, DB_POOL_SIZE: value })).toThrow(
+        'DB_POOL_SIZE must be a positive integer',
+      );
+    },
+  );
 });

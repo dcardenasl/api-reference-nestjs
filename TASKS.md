@@ -15,7 +15,6 @@ Vacía. La cola de v0.1 (NX-1 a NX-21) está archivada en [ARCHIVES.md](ARCHIVES
 
 ### v0.2: contrato e imagen de producción
 
-- [ ] **NX-22: Reglas nuevas del contrato.** Carril S. Plan: api-reference-spec docs/plan/2026-12-27-v0.2-implementacion.md. Requiere ARS-19 integrada en la spec. Archivos: `src/`, `CHANGELOG.md`. Aceptación: (1) q longer than 200 code points is 422 too_long on every list, and 200 is accepted. Pruebas: `sh scripts/check.sh one src/common/contract-rules.spec.ts`. (2) An empty category_id on product creation is 422 required; a non-UUID string stays invalid_format. Pruebas: `sh scripts/check.sh one src/common/contract-rules.spec.ts`. → `fix: follow the v0.2 contract rules [NX-22]`
 - [ ] **NX-23: Imagen de producción.** Carril M. Depende de: NX-22. Plan: api-reference-spec docs/plan/2026-12-27-v0.2-implementacion.md. Archivos: `Dockerfile`, `.dockerignore`, `scripts/`, `README.md`. Aceptación: (1) The production image is multi-stage or minimal (Node 26 running the compiled app with production dependencies and migrations on start), runs as a non-root user, listens on 8080 and takes the variables of the spec; README documents it. Pruebas: `sh scripts/check-image.sh`. (2) From a clean tree the image builds and, against PostgreSQL 19, health answers 200 and the admin created at start can log in. Pruebas: `sh scripts/image-smoke.sh`. → `build: add the production image [NX-23]`
 
 ## Versiones planificadas

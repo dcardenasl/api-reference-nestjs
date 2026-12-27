@@ -5,6 +5,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 
 ## [Unreleased]
 
+### Fixed
+
+- **Contract rules (v0.2)** - a search `q` longer than 200 characters answers 422 `too_long` on every list, and an empty `category_id` on product creation answers 422 `required`.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

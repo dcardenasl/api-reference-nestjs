@@ -13,6 +13,10 @@ sobre `main` y comprobación de `release.yml`. Después, David decide la próxim
 
 Vacía. La cola de v0.1 (NX-1 a NX-21) está archivada en [ARCHIVES.md](ARCHIVES.md).
 
+### v0.2: contrato e imagen de producción
+
+- [ ] **NX-22: Reglas nuevas del contrato.** Carril S. Plan: api-reference-spec docs/plan/2026-12-27-v0.2-implementacion.md. Requiere ARS-19 integrada en la spec. Archivos: `src/`, `CHANGELOG.md`. Aceptación: (1) q longer than 200 code points is 422 too_long on every list, and 200 is accepted. Pruebas: `sh scripts/check.sh one src/common/contract-rules.spec.ts`. (2) An empty category_id on product creation is 422 required; a non-UUID string stays invalid_format. Pruebas: `sh scripts/check.sh one src/common/contract-rules.spec.ts`. → `fix: follow the v0.2 contract rules [NX-22]`
+
 ## Versiones planificadas
 
 Las versiones aprobadas cuyo plan está listo pueden tener una cola preparada aquí. No es ejecutable hasta que David apruebe iniciar la versión y se cumplan sus dependencias.

@@ -56,6 +56,32 @@ The variables of Annex A.7 of the spec. The API refuses to start without the req
 At startup, if no user exists, an administrator is created from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. It is idempotent
 and never overwrites an existing user. `PORT` (default `8080`) is the only other variable.
 
+## Docker image
+
+The production image (`Dockerfile`) is multi-stage: it compiles the app in a build stage and the final stage holds only
+Node 26 (`node:26-slim`), the compiled app and the production dependencies. It runs as the non-root `node` user, listens
+on port `8080` and applies the pending migrations every time the container starts, before the API does.
+
+```sh
+docker build -t api-reference-nestjs .
+
+docker run --rm -p 8080:8080 \
+  -e DATABASE_URL=postgresql://apireference:apireference@host.docker.internal:5432/apireference \
+  -e JWT_SECRET=change-me-change-me-change-me-0123456789 \
+  -e ADMIN_EMAIL=admin@example.com \
+  -e ADMIN_PASSWORD=change-this-password \
+  api-reference-nestjs
+```
+
+It takes the variables of the [Configuration](#configuration) table (`DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` are required; `ACCESS_TOKEN_TTL_SECONDS`, `REFRESH_TOKEN_TTL_SECONDS` and `PORT` are optional). The
+container exits if `DATABASE_URL` is missing or the migrations fail. The image has a `HEALTHCHECK` on `/api/v1/health`.
+
+```sh
+sh scripts/check-image.sh   # static checks of the Dockerfile, .dockerignore, entrypoint and this section; no Docker needed
+sh scripts/image-smoke.sh   # builds the image from a clean tree, starts it against PostgreSQL 19, checks health and the admin login
+```
+
 ## Quality gate
 
 ```sh

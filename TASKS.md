@@ -15,7 +15,6 @@ Vacía. La cola de v0.1 (NX-1 a NX-21) está archivada en [ARCHIVES.md](ARCHIVES
 
 ### v0.2: contrato e imagen de producción
 
-- [ ] **NX-23: Imagen de producción.** Carril M. Depende de: NX-22. Plan: api-reference-spec docs/plan/2026-12-27-v0.2-implementacion.md. Archivos: `Dockerfile`, `.dockerignore`, `scripts/`, `README.md`. Aceptación: (1) The production image is multi-stage or minimal (Node 26 running the compiled app with production dependencies and migrations on start), runs as a non-root user, listens on 8080 and takes the variables of the spec; README documents it. Pruebas: `sh scripts/check-image.sh`. (2) From a clean tree the image builds and, against PostgreSQL 19, health answers 200 and the admin created at start can log in. Pruebas: `sh scripts/image-smoke.sh`. → `build: add the production image [NX-23]`
 
 ## Versiones planificadas
 

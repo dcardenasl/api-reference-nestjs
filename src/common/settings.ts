@@ -46,8 +46,16 @@ export function loadSettings(env: NodeJS.ProcessEnv): Settings {
     databaseUrl: required(env, 'DATABASE_URL'),
     dbPoolSize: positiveInteger(env, 'DB_POOL_SIZE', DEFAULT_DB_POOL_SIZE),
     jwtSecret,
-    accessTokenTtlSeconds: positiveInteger(env, 'ACCESS_TOKEN_TTL_SECONDS', 900),
-    refreshTokenTtlSeconds: positiveInteger(env, 'REFRESH_TOKEN_TTL_SECONDS', 604800),
+    accessTokenTtlSeconds: positiveInteger(
+      env,
+      'ACCESS_TOKEN_TTL_SECONDS',
+      900,
+    ),
+    refreshTokenTtlSeconds: positiveInteger(
+      env,
+      'REFRESH_TOKEN_TTL_SECONDS',
+      604800,
+    ),
     adminEmail: required(env, 'ADMIN_EMAIL'),
     adminPassword: required(env, 'ADMIN_PASSWORD'),
   };

@@ -134,11 +134,7 @@ export function parseListQuery(
     !errors.some((error) => error.field === 'q')
   ) {
     errors.push(
-      invalid(
-        'q',
-        'too_long',
-        `q must be at most ${MAX_Q_LENGTH} characters.`,
-      ),
+      invalid('q', 'too_long', `q must be at most ${MAX_Q_LENGTH} characters.`),
     );
   }
   if (errors.length > 0) throw new ValidationException(errors);

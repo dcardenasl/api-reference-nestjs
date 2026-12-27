@@ -3,9 +3,13 @@ import { PrismaService } from './prisma.service.js';
 
 vi.mock('@prisma/adapter-pg', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@prisma/adapter-pg')>();
-  return { PrismaPg: vi.fn(function (config: ConstructorParameters<typeof actual.PrismaPg>[0]) {
+  return {
+    PrismaPg: vi.fn(function (
+      config: ConstructorParameters<typeof actual.PrismaPg>[0],
+    ) {
       return new actual.PrismaPg(config);
-    }) };
+    }),
+  };
 });
 
 const settings = {

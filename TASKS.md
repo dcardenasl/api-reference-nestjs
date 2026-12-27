@@ -15,6 +15,8 @@ Vacía. La cola de v0.1 (NX-1 a NX-21) está archivada en [ARCHIVES.md](ARCHIVES
 
 ### v0.2: contrato e imagen de producción
 
+- [ ] **NX-24: Tamaño del pool por DB_POOL_SIZE.** Carril S. Plan: api-reference-spec docs/adr/0003-benchmark-method.md. Archivos: `src/common/`, `README.md`, `CHANGELOG.md`. Aceptación: (1) DB_POOL_SIZE sets the maximum connections of the PostgreSQL pool; unset or empty means 10, and a value that is not a positive integer stops startup. Pruebas: `sh scripts/check.sh one src/common/settings.spec.ts`. (2) The value reaches the pg adapter. Pruebas: `sh scripts/check.sh one src/common/prisma.service.spec.ts`. (3) The README documents the variable in the configuration table. Pruebas: `sh scripts/check.sh one src/readme.spec.ts`. → `feat: set the database pool size with DB_POOL_SIZE [NX-24]`
+
 
 ## Versiones planificadas
 
